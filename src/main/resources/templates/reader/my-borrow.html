@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('我的借阅')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('borrow')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('我的借阅')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">我的借阅</h1>
+                <p class="page-sub">未逾期的图书可续借一次；归还后记录仍会保留，便于查询</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/reader/books}">继续借书</a>
+        </div>
+
+        <div class="flash" th:if="${msg}" th:text="${msg}">操作成功</div>
+        <div class="flash error" th:if="${error}" th:text="${error}">操作失败</div>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width:32%">图书</th>
+                        <th>借出时间</th>
+                        <th>应还日期</th>
+                        <th>状态</th>
+                        <th>罚款</th>
+                        <th style="width:150px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${records}">
+                        <td>
+                            <div class="book-name" th:text="${r.bookTitle}">活着</div>
+                            <div class="book-meta" th:text="${r.categoryName}">文学</div>
+                        </td>
+                        <td class="mono" th:text="${r.borrowTimeText}">2026-11-20 09:30</td>
+                        <td class="mono" th:text="${r.dueTimeText}">2026-12-20</td>
+                        <td>
+                            <span th:if="${r.status == 2}" class="badge badge-gray">已归还</span>
+                            <span th:if="${r.status == 1 and !r.overdue}" class="badge badge-blue">借阅中</span>
+                            <span th:if="${r.status == 1 and r.overdue}" class="badge badge-red"
+                                  th:text="'逾期 ' + ${r.overdueDays} + ' 天'">逾期 3 天</span>
+                        </td>
+                        <td class="mono">
+                            <span th:if="${r.status == 2}" th:text="'￥' + ${#numbers.formatDecimal(r.fine, 1, 2)}">￥0.00</span>
+                            <span th:if="${r.status == 1 and r.overdue}" class="page-sub"
+                                  th:text="'预计 ￥' + ${#numbers.formatDecimal(r.expectFine, 1, 2)}">预计 ￥12.50</span>
+                            <span th:if="${r.status == 1 and !r.overdue}" class="page-sub">未结算</span>
+                        </td>
+                        <td>
+                            <form th:if="${r.status == 1 and !r.overdue}" style="display:inline" method="post"
+                                  th:action="@{'/reader/borrows/' + ${r.id} + '/renew'}">
+                                <button class="btn-link" type="submit">续借</button>
+                            </form>
+                            <form th:if="${r.status == 1}" style="display:inline" method="post"
+                                  th:action="@{'/reader/borrows/' + ${r.id} + '/return'}">
+                                <button class="btn-link danger" type="submit"
+                                        th:attr="data-confirm='确认归还《' + ${r.bookTitle} + '》吗？'">归还</button>
+                            </form>
+                            <span th:if="${r.status == 2}" class="page-sub">已完成</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${#lists.isEmpty(records)}">
+                <b>还没有借阅记录</b>
+                先去检索一本感兴趣的书吧
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.library.mapper.UserMapper">
+
+    <select id="selectByUsername" resultType="com.example.library.entity.User">
+        select id, username, password, real_name, role, phone, email, status, create_time
+        from t_user
+        where username = #{username}
+    </select>
+
+    <select id="selectById" resultType="com.example.library.entity.User">
+        select id, username, real_name, role, phone, email, status, create_time
+        from t_user
+        where id = #{id}
+    </select>
+
+    <select id="selectReaders" resultType="com.example.library.entity.User">
+        select u.id, u.username, u.real_name, u.role, u.phone, u.email, u.status, u.create_time,
+               (select count(*) from t_borrow r where r.user_id = u.id and r.status = 1) as borrowingCount
+        from t_user u
+        where u.role = 'READER'
+        <if test="keyword != null and keyword != ''">
+            and (u.username like concat('%', #{keyword}, '%')
+            or u.real_name like concat('%', #{keyword}, '%')
+            or u.phone like concat('%', #{keyword}, '%'))
+        </if>
+        order by u.id asc
+    </select>
+
+    <select id="selectAllReaders" resultType="com.example.library.entity.User">
+        select id, username, real_name, phone
+        from t_user
+        where role = 'READER' and status = 1
+        order by id asc
+    </select>
+
+    <insert id="insert" parameterType="com.example.library.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into t_user (username, password, real_name, role, phone, email, status)
+        values (#{username}, #{password}, #{realName}, #{role}, #{phone}, #{email}, #{status})
+    </insert>
+
+    <update id="updateStatus">
+        update t_user set status = #{status} where id = #{id} and role = 'READER'
+    </update>
+
+    <update id="updatePassword">
+        update t_user set password = #{password} where id = #{id}
+    </update>
+
+    <select id="countReaders" resultType="int">
+        select count(*) from t_user where role = 'READER'
+    </select>
+
+    <select id="countByUsername" resultType="int">
+        select count(*) from t_user where username = #{username}
+    </select>
+</mapper>

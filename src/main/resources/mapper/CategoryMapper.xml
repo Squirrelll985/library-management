@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.library.mapper.CategoryMapper">
+
+    <select id="selectAll" resultType="com.example.library.entity.Category">
+        select c.id, c.name, c.sort, c.remark,
+               (select count(*) from t_book b where b.category_id = c.id) as bookCount,
+               (select coalesce(sum(b.stock), 0) from t_book b where b.category_id = c.id) as stockCount
+        from t_category c
+        order by c.sort asc, c.id asc
+    </select>
+
+    <select id="selectById" resultType="com.example.library.entity.Category">
+        select id, name, sort, remark from t_category where id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.library.entity.Category"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into t_category (name, sort, remark) values (#{name}, #{sort}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.example.library.entity.Category">
+        update t_category set name = #{name}, sort = #{sort}, remark = #{remark} where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from t_category where id = #{id}
+    </delete>
+
+    <select id="countBooks" resultType="int">
+        select count(*) from t_book where category_id = #{categoryId}
+    </select>
+
+    <select id="countByName" resultType="int">
+        select count(*) from t_category
+        <where>
+            name = #{name}
+            <if test="id != null">
+                and id != #{id}
+            </if>
+        </where>
+    </select>
+</mapper>

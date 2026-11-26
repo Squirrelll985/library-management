@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('分类信息')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('category')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('分类信息')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title" th:text="${category.id == null} ? '新增分类' : '编辑分类'">新增分类</h1>
+                <p class="page-sub">排序号越小越靠前，建议按学科门类依次编号</p>
+            </div>
+            <a class="btn btn-light" th:href="@{/admin/categories}">返回列表</a>
+        </div>
+
+        <div class="card">
+            <form method="post" th:object="${category}" th:action="@{/admin/categories/save}">
+                <input type="hidden" th:field="*{id}"/>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="name">分类名称<i>*</i></label>
+                        <input id="name" type="text" th:field="*{name}" placeholder="例如：计算机"/>
+                    </div>
+                    <div class="field">
+                        <label for="sort">排序号</label>
+                        <input id="sort" type="number" min="1" th:field="*{sort}" placeholder="1"/>
+                    </div>
+                    <div class="field full">
+                        <label for="remark">备注</label>
+                        <textarea id="remark" th:field="*{remark}" placeholder="说明该分类的收录范围"></textarea>
+                    </div>
+                </div>
+                <div class="form-foot">
+                    <a class="btn btn-light" th:href="@{/admin/categories}">取消</a>
+                    <button class="btn btn-primary" type="submit">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

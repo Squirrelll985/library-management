@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('图书信息')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('book')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('图书信息')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title" th:text="${book.id == null} ? '新增图书' : '编辑图书'">新增图书</h1>
+                <p class="page-sub">ISBN 与书名是检索的关键字段，请按图书版权页如实填写</p>
+            </div>
+            <a class="btn btn-light" th:href="@{/admin/books}">返回列表</a>
+        </div>
+
+        <div class="card">
+            <form method="post" th:object="${book}" th:action="@{/admin/books/save}">
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="form-grid">
+                    <div class="field full">
+                        <label for="title">书名<i>*</i></label>
+                        <input id="title" type="text" th:field="*{title}" placeholder="例如：深入理解Java虚拟机（第3版）"/>
+                        <span class="err" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="author">作者<i>*</i></label>
+                        <input id="author" type="text" th:field="*{author}" placeholder="多位作者用逗号分隔"/>
+                        <span class="err" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="isbn">ISBN<i>*</i></label>
+                        <input id="isbn" type="text" th:field="*{isbn}" placeholder="13位图书编号"/>
+                        <span class="err" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="categoryId">图书分类<i>*</i></label>
+                        <select id="categoryId" th:field="*{categoryId}">
+                            <option value="">请选择分类</option>
+                            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}">计算机</option>
+                        </select>
+                        <span class="err" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="publisher">出版社</label>
+                        <input id="publisher" type="text" th:field="*{publisher}" placeholder="例如：机械工业出版社"/>
+                    </div>
+
+                    <div class="field">
+                        <label for="price">定价（元）<i>*</i></label>
+                        <input id="price" type="number" step="0.01" min="0" th:field="*{price}"/>
+                        <span class="err" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="total">馆藏总数<i>*</i></label>
+                        <input id="total" type="number" min="0" th:field="*{total}"/>
+                        <span class="hint" th:if="${book.id != null}"
+                              th:text="'当前可借 ' + ${book.stock} + ' 册，修改总数后可借数量会自动重算'">当前可借 6 册</span>
+                        <span class="hint" th:if="${book.id == null}">入库后可借数量与馆藏总数一致</span>
+                        <span class="err" th:if="${#fields.hasErrors('total')}" th:errors="*{total}"></span>
+                    </div>
+
+                    <div class="field">
+                        <label for="shelfNo">书架位置</label>
+                        <input id="shelfNo" type="text" th:field="*{shelfNo}" placeholder="例如：A-01-03"/>
+                    </div>
+
+                    <div class="field">
+                        <label for="status">上架状态</label>
+                        <select id="status" th:field="*{status}">
+                            <option value="1">上架可借</option>
+                            <option value="0">下架</option>
+                        </select>
+                    </div>
+
+                    <div class="field full">
+                        <label for="summary">内容简介</label>
+                        <textarea id="summary" th:field="*{summary}" placeholder="简要说明图书内容，便于读者检索时参考"></textarea>
+                        <span class="err" th:if="${#fields.hasErrors('summary')}" th:errors="*{summary}"></span>
+                    </div>
+                </div>
+
+                <div class="form-foot">
+                    <a class="btn btn-light" th:href="@{/admin/books}">取消</a>
+                    <button class="btn btn-primary" type="submit">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

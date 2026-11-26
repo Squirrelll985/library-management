@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('图书检索')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('book')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('图书检索')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">图书检索</h1>
+                <p class="page-sub">输入书名、作者或 ISBN 即可查询馆藏，借阅后可在“我的借阅”中查看</p>
+            </div>
+            <a class="btn btn-light" th:href="@{/reader/borrows}">我的借阅</a>
+        </div>
+
+        <div class="flash" th:if="${msg}" th:text="${msg}">借阅成功</div>
+        <div class="flash error" th:if="${error}" th:text="${error}">借阅失败</div>
+
+        <div class="card">
+            <form class="toolbar" method="get" th:action="@{/reader/books}">
+                <input class="input search" type="text" name="keyword" th:value="${q.keyword}"
+                       placeholder="书名 / 作者 / ISBN"/>
+                <select class="select" name="categoryId">
+                    <option value="">全部分类</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${q.categoryId != null and q.categoryId == c.id}">计算机</option>
+                </select>
+                <button class="btn btn-primary" type="submit">检索</button>
+                <a class="btn-link" th:href="@{/reader/books}">重置</a>
+                <span class="spacer"></span>
+                <span class="page-sub" th:text="'共 ' + ${page.total} + ' 种图书'">共 28 种图书</span>
+            </form>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width:40%">书名 / 作者</th>
+                        <th>分类</th>
+                        <th>馆藏</th>
+                        <th>可借</th>
+                        <th style="width:110px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${page.list}">
+                        <td>
+                            <div class="book-cell">
+                                <span class="cover-mini" th:text="${#strings.substring(b.title, 0, 1)}">书</span>
+                                <div>
+                                    <div class="book-name" th:text="${b.title}">活着</div>
+                                    <div class="book-meta" th:text="${b.author + ' · ' + b.publisher}">余华 · 作家出版社</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td th:text="${b.categoryName}">文学</td>
+                        <td class="mono" th:text="${b.total} + ' 册'">6 册</td>
+                        <td>
+                            <span th:if="${b.stock > 0}" class="badge badge-green" th:text="'可借 ' + ${b.stock} + ' 册'">可借 6 册</span>
+                            <span th:if="${b.stock <= 0}" class="badge badge-gray">已借完</span>
+                        </td>
+                        <td>
+                            <form th:if="${b.stock > 0}" method="post"
+                                  th:action="@{'/reader/books/' + ${b.id} + '/borrow'}">
+                                <button class="btn btn-primary btn-sm" type="submit"
+                                        th:attr="data-confirm='确认借阅《' + ${b.title} + '》吗？借期为 30 天。'">借阅</button>
+                            </form>
+                            <span th:if="${b.stock <= 0}" class="page-sub">暂不可借</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${page.list.isEmpty()}">
+                <b>没有找到相关图书</b>
+                换个关键词，或者到服务台登记荐购
+            </div>
+
+            <div class="pager" th:if="${page.pages > 1}">
+                <span th:text="'第 ' + ${page.page} + ' / ' + ${page.pages} + ' 页'">第 1 / 4 页</span>
+                <div class="pager-links">
+                    <a th:if="${page.hasPrev}" th:href="@{/reader/books(page=${page.page - 1}, keyword=${q.keyword}, categoryId=${q.categoryId})}">上一页</a>
+                    <span th:unless="${page.hasPrev}" class="disabled">上一页</span>
+                    <a th:each="i : ${#numbers.sequence(1, page.pages)}"
+                       th:href="@{/reader/books(page=${i}, keyword=${q.keyword}, categoryId=${q.categoryId})}"
+                       th:text="${i}" th:classappend="${i == page.page} ? 'active' : ''">1</a>
+                    <a th:if="${page.hasNext}" th:href="@{/reader/books(page=${page.page + 1}, keyword=${q.keyword}, categoryId=${q.categoryId})}">下一页</a>
+                    <span th:unless="${page.hasNext}" class="disabled">下一页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

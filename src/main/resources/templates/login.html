@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('登录')}"></head>
+<body>
+<div class="login-page">
+    <section class="login-brand">
+        <span class="tag">LIBRARY MANAGEMENT SYSTEM</span>
+        <h1>图书管理系统</h1>
+        <p>面向学院图书馆的日常业务，提供馆藏检索、借阅归还、读者管理与数据统计功能，让借阅流程在一个页面内完成。</p>
+        <div class="feature-list">
+            <div><i>✓</i> 按书名、作者、ISBN 快速检索馆藏</div>
+            <div><i>✓</i> 借书还书自动核算库存与逾期罚款</div>
+            <div><i>✓</i> 借阅数据实时汇总，便于盘点与统计</div>
+        </div>
+    </section>
+
+    <section class="login-panel">
+        <div class="login-card">
+            <h2>账号登录</h2>
+            <p class="sub">请使用学院统一分配的账号进入系统</p>
+
+            <div class="flash error" th:if="${error}" th:text="${error}">账号或密码不正确</div>
+            <div class="flash" th:if="${tip}" th:text="${tip}">登录状态已失效</div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="login-field">
+                    <label for="username">账号</label>
+                    <input id="username" name="username" type="text" th:value="${username}"
+                           placeholder="请输入账号" autocomplete="username" required/>
+                </div>
+                <div class="login-field">
+                    <label for="password">密码</label>
+                    <input id="password" name="password" type="password"
+                           placeholder="请输入密码" autocomplete="current-password" required/>
+                </div>
+                <button class="login-btn" type="submit">登 录</button>
+            </form>
+
+            <p class="login-tip">
+                读者账号由管理员统一发放，如忘记密码请联系图书馆服务台重置。<br/>
+                系统维护：信息工程学院
+            </p>
+        </div>
+    </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.library.mapper.BorrowMapper">
+
+    <sql id="queryWhere">
+        <where>
+            <if test="q.keyword != null and q.keyword != ''">
+                and (b.title like concat('%', #{q.keyword}, '%')
+                or u.real_name like concat('%', #{q.keyword}, '%')
+                or u.username like concat('%', #{q.keyword}, '%'))
+            </if>
+            <if test="q.status != null and q.status == 1">
+                and r.status = 1
+            </if>
+            <if test="q.status != null and q.status == 2">
+                and r.status = 2
+            </if>
+            <if test="q.status != null and q.status == 3">
+                and r.status = 1 and r.due_time &lt; curdate()
+            </if>
+        </where>
+    </sql>
+
+    <sql id="baseColumns">
+        r.id, r.user_id, r.book_id, r.borrow_time, r.due_time, r.return_time, r.status, r.fine,
+        u.real_name as readerName, u.username as readerNo,
+        b.title as bookTitle, b.isbn as isbn, c.name as categoryName
+    </sql>
+
+    <select id="selectPage" resultType="com.example.library.entity.BorrowRecord">
+        select <include refid="baseColumns"/>
+        from t_borrow r
+        join t_user u on r.user_id = u.id
+        join t_book b on r.book_id = b.id
+        left join t_category c on b.category_id = c.id
+        <include refid="queryWhere"/>
+        order by r.status asc, (r.status = 1 and r.due_time &lt; curdate()) desc, r.id desc
+        limit #{q.offset}, #{q.size}
+    </select>
+
+    <select id="countByQuery" resultType="long">
+        select count(*)
+        from t_borrow r
+        join t_user u on r.user_id = u.id
+        join t_book b on r.book_id = b.id
+        <include refid="queryWhere"/>
+    </select>
+
+    <select id="selectByUser" resultType="com.example.library.entity.BorrowRecord">
+        select <include refid="baseColumns"/>
+        from t_borrow r
+        join t_user u on r.user_id = u.id
+        join t_book b on r.book_id = b.id
+        left join t_category c on b.category_id = c.id
+        where r.user_id = #{userId}
+        order by r.status asc, r.id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.library.entity.BorrowRecord">
+        select <include refid="baseColumns"/>
+        from t_borrow r
+        join t_user u on r.user_id = u.id
+        join t_book b on r.book_id = b.id
+        left join t_category c on b.category_id = c.id
+        where r.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.library.entity.BorrowRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        insert into t_borrow (user_id, book_id, borrow_time, due_time, status, fine)
+        values (#{userId}, #{bookId}, #{borrowTime}, #{dueTime}, 1, 0.00)
+    </insert>
+
+    <update id="markReturned">
+        update t_borrow
+        set return_time = #{returnTime}, fine = #{fine}, status = 2
+        where id = #{id} and status = 1
+    </update>
+
+    <update id="renew">
+        update t_borrow set due_time = #{dueTime} where id = #{id} and status = 1
+    </update>
+
+    <select id="countBorrowingByUser" resultType="int">
+        select count(*) from t_borrow where user_id = #{userId} and status = 1
+    </select>
+
+    <select id="countByBook" resultType="int">
+        select count(*) from t_borrow where book_id = #{bookId}
+    </select>
+
+    <select id="countBorrowingByUserAndBook" resultType="int">
+        select count(*) from t_borrow
+        where user_id = #{userId} and book_id = #{bookId} and status = 1
+    </select>
+
+    <select id="countBorrowing" resultType="long">
+        select count(*) from t_borrow where status = 1
+    </select>
+
+    <select id="countOverdue" resultType="long">
+        select count(*) from t_borrow where status = 1 and due_time &lt; curdate()
+    </select>
+
+    <select id="countTodayBorrow" resultType="long">
+        select count(*) from t_borrow where date(borrow_time) = curdate()
+    </select>
+
+    <select id="countTodayReturn" resultType="long">
+        select count(*) from t_borrow where date(return_time) = curdate()
+    </select>
+
+    <select id="selectRecent" resultType="com.example.library.entity.BorrowRecord">
+        select <include refid="baseColumns"/>
+        from t_borrow r
+        join t_user u on r.user_id = u.id
+        join t_book b on r.book_id = b.id
+        left join t_category c on b.category_id = c.id
+        order by r.id desc
+        limit #{limit}
+    </select>
+
+    <select id="topBooks" resultType="java.util.HashMap">
+        select b.title as title, c.name as categoryName, count(*) as times
+        from t_borrow r
+        join t_book b on r.book_id = b.id
+        left join t_category c on b.category_id = c.id
+        group by b.id, b.title, c.name
+        order by times desc, b.id asc
+        limit #{limit}
+    </select>
+</mapper>

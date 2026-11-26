@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('借阅管理')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('borrow')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('借阅管理')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">借阅管理</h1>
+                <p class="page-sub">借期 30 天，逾期按每天 0.5 元计收罚款</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/admin/borrows/new}">借书登记</a>
+        </div>
+
+        <div class="flash" th:if="${msg}" th:text="${msg}">操作成功</div>
+
+        <div class="card">
+            <form class="toolbar" method="get" th:action="@{/admin/borrows}">
+                <input class="input search" type="text" name="keyword" th:value="${q.keyword}"
+                       placeholder="书名 / 读者姓名 / 账号"/>
+                <select class="select" name="status">
+                    <option value="">全部状态</option>
+                    <option value="1" th:selected="${q.status != null and q.status == 1}">借阅中</option>
+                    <option value="3" th:selected="${q.status != null and q.status == 3}">已逾期</option>
+                    <option value="2" th:selected="${q.status != null and q.status == 2}">已归还</option>
+                </select>
+                <button class="btn btn-light" type="submit">查询</button>
+                <a class="btn-link" th:href="@{/admin/borrows}">重置</a>
+                <span class="spacer"></span>
+                <span class="page-sub" th:text="'共 ' + ${page.total} + ' 条记录'">共 26 条记录</span>
+            </form>
+
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>读者</th>
+                        <th style="width:28%">图书</th>
+                        <th>借出时间</th>
+                        <th>应还日期</th>
+                        <th>状态</th>
+                        <th>罚款</th>
+                        <th style="width:90px">操作</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${page.list}">
+                        <td>
+                            <div class="book-name" th:text="${r.readerName}">王小雨</div>
+                            <div class="book-meta" th:text="${r.readerNo}">reader01</div>
+                        </td>
+                        <td th:text="${r.bookTitle}">深入理解Java虚拟机（第3版）</td>
+                        <td class="mono" th:text="${r.borrowTimeText}">2026-11-20 09:30</td>
+                        <td class="mono" th:text="${r.dueTimeText}">2026-12-20</td>
+                        <td>
+                            <span th:if="${r.status == 2}" class="badge badge-gray">已归还</span>
+                            <span th:if="${r.status == 1 and !r.overdue}" class="badge badge-blue">借阅中</span>
+                            <span th:if="${r.status == 1 and r.overdue}" class="badge badge-red"
+                                  th:text="'逾期 ' + ${r.overdueDays} + ' 天'">逾期 3 天</span>
+                        </td>
+                        <td class="mono">
+                            <span th:if="${r.status == 2}" th:text="'￥' + ${#numbers.formatDecimal(r.fine, 1, 2)}">￥0.00</span>
+                            <span th:if="${r.status == 1 and r.overdue}" class="page-sub"
+                                  th:text="'预计 ￥' + ${#numbers.formatDecimal(r.expectFine, 1, 2)}">预计 ￥12.50</span>
+                            <span th:if="${r.status == 1 and !r.overdue}" class="page-sub">未结算</span>
+                        </td>
+                        <td>
+                            <form th:if="${r.status == 1}" style="display:inline" method="post"
+                                  th:action="@{'/admin/borrows/' + ${r.id} + '/return'}">
+                                <button class="btn-link" type="submit"
+                                        th:attr="data-confirm='确认办理《' + ${r.bookTitle} + '》的还书吗？'">办理还书</button>
+                            </form>
+                            <span th:if="${r.status == 2}" class="page-sub">已完成</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="empty" th:if="${page.list.isEmpty()}">
+                <b>没有符合条件的借阅记录</b>
+                调整筛选条件后再试
+            </div>
+
+            <div class="pager" th:if="${page.pages > 1}">
+                <span th:text="'第 ' + ${page.page} + ' / ' + ${page.pages} + ' 页'">第 1 / 4 页</span>
+                <div class="pager-links">
+                    <a th:if="${page.hasPrev}" th:href="@{/admin/borrows(page=${page.page - 1}, keyword=${q.keyword}, status=${q.status})}">上一页</a>
+                    <span th:unless="${page.hasPrev}" class="disabled">上一页</span>
+                    <a th:each="i : ${#numbers.sequence(1, page.pages)}"
+                       th:href="@{/admin/borrows(page=${i}, keyword=${q.keyword}, status=${q.status})}"
+                       th:text="${i}" th:classappend="${i == page.page} ? 'active' : ''">1</a>
+                    <a th:if="${page.hasNext}" th:href="@{/admin/borrows(page=${page.page + 1}, keyword=${q.keyword}, status=${q.status})}">下一页</a>
+                    <span th:unless="${page.hasNext}" class="disabled">下一页</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

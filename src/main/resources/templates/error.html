@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>操作提示 - 图书管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}"/>
+</head>
+<body>
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;">
+    <div class="card" style="width:460px;text-align:center;padding:38px 34px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:#fff3e6;color:#d98014;
+                    display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:24px;">
+            !
+        </div>
+        <h2 style="font-size:18px;margin:0 0 10px;">操作未完成</h2>
+        <p style="color:#7b8798;font-size:13px;line-height:1.9;margin:0 0 24px;" th:text="${message}">
+            提示信息
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+            <a class="btn btn-light" th:href="${backUrl}">返回上一页</a>
+            <a class="btn btn-primary" th:href="@{/}">回到首页</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

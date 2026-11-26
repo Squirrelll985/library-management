@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('借书登记')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('borrow')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('借书登记')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">借书登记</h1>
+                <p class="page-sub">选择读者与图书后提交，系统自动扣减库存并记录借期</p>
+            </div>
+            <a class="btn btn-light" th:href="@{/admin/borrows}">返回列表</a>
+        </div>
+
+        <div class="card">
+            <form method="post" th:action="@{/admin/borrows}">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="userId">借阅读者<i>*</i></label>
+                        <select id="userId" name="userId" required>
+                            <option value="">请选择读者</option>
+                            <option th:each="u : ${readers}" th:value="${u.id}"
+                                    th:text="${u.realName + '（' + u.username + '）'}">王小雨（reader01）</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="bookId">借阅图书<i>*</i></label>
+                        <select id="bookId" name="bookId" required>
+                            <option value="">请选择图书</option>
+                            <option th:each="b : ${books}" th:value="${b.id}"
+                                    th:text="${b.title + '（可借 ' + b.stock + ' 册）'}">活着（可借 6 册）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="field full" style="margin-top:16px">
+                    <span class="hint">
+                        借阅规则：借期 30 天，可续借 1 次（延长 15 天）；每位读者同时最多借阅 5 册；
+                        同一册图书在归还前不能重复借阅。
+                    </span>
+                </div>
+
+                <div class="form-foot">
+                    <a class="btn btn-light" th:href="@{/admin/borrows}">取消</a>
+                    <button class="btn btn-primary" type="submit">确认借出</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

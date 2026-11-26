@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('工作台')}"></head>
+<body>
+<aside th:replace="~{fragments/common :: sidebar('index')}"></aside>
+<div class="main">
+    <header th:replace="~{fragments/common :: topbar('工作台')}"></header>
+    <div class="page">
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">工作台</h1>
+                <p class="page-sub">馆藏、借阅与读者的实时概况，数据取自当前业务库</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/admin/borrows/new}">借书登记</a>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat">
+                <div>
+                    <div class="label">馆藏图书</div>
+                    <div class="num"><span th:text="${titles}">0</span><span class="unit">种</span></div>
+                </div>
+                <div class="stat-icon i-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/>
+                        <path d="M8 3v18"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat">
+                <div>
+                    <div class="label">在架可借</div>
+                    <div class="num"><span th:text="${stock}">0</span><span class="unit">册</span></div>
+                </div>
+                <div class="stat-icon i-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M4 7h16M4 12h16M4 17h10"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat">
+                <div>
+                    <div class="label">当前在借</div>
+                    <div class="num"><span th:text="${borrowing}">0</span><span class="unit">册</span></div>
+                    <div class="label" style="margin:8px 0 0;">
+                        今日借出 <span th:text="${todayBorrow}">0</span> · 今日归还 <span th:text="${todayReturn}">0</span>
+                    </div>
+                </div>
+                <div class="stat-icon i-orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <circle cx="12" cy="12" r="8.5"/>
+                        <path d="M12 7.5V12l3 2"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="stat">
+                <div>
+                    <div class="label">逾期未还</div>
+                    <div class="num"><span th:text="${overdue}">0</span><span class="unit">册</span></div>
+                    <div class="label" style="margin:8px 0 0;">注册读者 <span th:text="${readers}">0</span> 人</div>
+                </div>
+                <div class="stat-icon i-red">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M12 4l8.5 15h-17z"/>
+                        <path d="M12 10v4M12 16.6v.2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="cols">
+            <div class="card">
+                <div class="card-head">
+                    <h3 class="card-title">最近借阅<span>按记录时间倒序</span></h3>
+                    <a class="btn-link" th:href="@{/admin/borrows}">查看全部</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>读者</th>
+                            <th>图书</th>
+                            <th>借出日期</th>
+                            <th>应还日期</th>
+                            <th>状态</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${recent}">
+                            <td th:text="${r.readerName + '（' + r.readerNo + '）'}">王小雨</td>
+                            <td th:text="${r.bookTitle}">活着</td>
+                            <td class="mono" th:text="${r.borrowTimeText}">2026-11-20</td>
+                            <td class="mono" th:text="${r.dueTimeText}">2026-12-20</td>
+                            <td>
+                                <span th:if="${r.status == 2}" class="badge badge-gray">已归还</span>
+                                <span th:if="${r.status == 1 and !r.overdue}" class="badge badge-blue">借阅中</span>
+                                <span th:if="${r.status == 1 and r.overdue}" class="badge badge-red">已逾期</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="card-head">
+                        <h3 class="card-title">分类藏书</h3>
+                    </div>
+                    <div th:each="c : ${categoryStats}" class="bar-row">
+                        <span th:text="${c['name']}">计算机</span>
+                        <div class="bar-track">
+                            <div class="bar-fill" th:style="|width:${c['percent']}%|"></div>
+                        </div>
+                        <span class="bar-num" th:text="${c['totalCount']} + ' 册'">0 册</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <h3 class="card-title">借阅排行</h3>
+                    </div>
+                    <ul class="rank-list">
+                        <li th:each="t, s : ${topBooks}">
+                            <span class="rank-no" th:text="${s.count}">1</span>
+                            <span class="rank-title" th:text="${t['title']}">活着</span>
+                            <span class="rank-count" th:text="${t['times']} + ' 次'">0 次</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
