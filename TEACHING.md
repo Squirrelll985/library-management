@@ -126,7 +126,7 @@ SOURCE sql/teaching-data.sql;
 1. **页面**：`reader/book-list.html` 的借阅按钮提交 `POST /reader/books/{id}/borrow`。为什么库存为 0 时按钮不渲染？
 2. **控制器**：`PortalController.borrow` 从 Session 取当前读者，再调用 `BorrowService.borrow(user.getId(), id)`。控制器里为什么不做库存判断？
 3. **业务层**：`BorrowService.borrow` 依次检查读者状态、图书状态、`stock <= 0`、同时借阅上限 5 册、是否重复借同一本。注意方法上的 `@Transactional`。
-4. **库存**：`BookMapper.decreaseStock` 使用 `stock = stock - 1 WHERE id = ? AND stock > 0` 这样的条件更新。思考：如果两个读者同时点借阅，为什么不能先 `SELECT stock` 再 `UPDATE`？
+4. **库存**：`BookMapper.decreaseStock` 使用 `stock = stock - #{num} WHERE id = ? AND stock >= #{num}` 这样的条件更新（借 1 本时就是 `stock >= 1`）。思考：如果两个读者同时点借阅，为什么不能先 `SELECT stock` 再 `UPDATE`？
 5. **记录**：`BorrowMapper.insert` 写入借阅记录，`due_time = 今天 + 30 天`。借阅记录和库存扣减在同一个事务里，任一步失败都会回滚。
 6. **验证**：借一本《图算法学习笔记》，然后在 MySQL 执行：
 
@@ -243,7 +243,7 @@ ORDER BY id DESC;
 答辩时老师可能追问：
 
 - 借书时哪一步可能失败？事务回滚后库存和记录分别是什么状态？
-- 两个读者同时借最后一本书，`decreaseStock` 的 `where stock > 0` 起了什么作用？
+- 两个读者同时借最后一本书，`decreaseStock` 的 `where stock >= #{num}` 起了什么作用？
 - 为什么罚款在还书时计算，而不是借书时？
 - 如果把 `MAX_BORROW = 5` 改成可配置，你会改哪些文件？
 - 你的 `renew_count` 方案在并发续借时如何保证只成功一次？
