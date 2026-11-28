@@ -1,6 +1,6 @@
 # 图书管理系统
 
-Spring Boot、MyBatis 和 Thymeleaf 的 Java Web 课设样例。使用 JDK 17、Maven 3.9 和 MySQL 8，默认数据库为 library_demo。在项目根目录打开 MySQL 客户端。
+Spring Boot、MyBatis 和 Thymeleaf 的 Java Web 课设样例。使用 JDK 17、Maven 3.9 和 MySQL 8，默认数据库为 library_demo。完整的上手步骤、代码讲解、改造练习和验收清单见 [TEACHING.md](TEACHING.md)。
 
 ## 运行
 
@@ -11,12 +11,13 @@ mysql --default-character-set=utf8mb4 -u root -p
 在 MySQL 提示符下执行以下命令。
 
 ~~~sql
-SOURCE sql/schema.sql
+SOURCE sql/schema.sql;
 SET @demo_password = '请换成自己为本次实验设置的密码';
-SOURCE sql/teaching-data.sql
+SET @demo_admin_password = '请换成另一个实验密码';
+SOURCE sql/teaching-data.sql;
 ~~~
 
-如需体验馆员端，在执行最后一行前另外设置 `@demo_admin_password`，用不同的实验密码为 `demo_librarian` 开通教学账号。
+`teaching-data.sql` 会建立 3 个账号、8 本图书和 2 条借阅记录。`demo_librarian` 使用 `@demo_admin_password`，`demo_reader` 和 `demo_reader2` 使用 `@demo_password`。超过 30 天未还的记录会按每天 0.5 元计算罚款；演示数据只用于本地教学库。
 
 回到 PowerShell，设置连接本地 MySQL 的凭据并启动应用。
 
