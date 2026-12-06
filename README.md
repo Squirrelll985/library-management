@@ -2,6 +2,20 @@
 
 Spring Boot、MyBatis 和 Thymeleaf 的 Java Web 课设样例。使用 JDK 17、Maven 3.9 和 MySQL 8，默认数据库为 library_demo。完整的上手步骤、代码讲解、改造练习和验收清单见 [TEACHING.md](TEACHING.md)。
 
+## 系统截图
+
+**账号登录**
+
+![账号登录](docs/screenshots/library-login.jpg)
+
+**馆藏检索与零库存提示**
+
+![馆藏检索与零库存提示](docs/screenshots/library-books.jpg)
+
+**借阅记录与逾期罚款**
+
+![借阅记录与逾期罚款](docs/screenshots/library-borrows.jpg)
+
 ## 运行
 
 ~~~powershell
