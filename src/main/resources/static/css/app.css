@@ -917,3 +917,46 @@ table.table {
         display: none;
     }
 }
+
+/* Circulation desk and catalog */
+:root { --ui-navy: #1f3551; --ui-pale: #edf2f7; --ui-blue: #235882; }
+body { background: #f1f4f7; }
+.sidebar { background: #172a43; color: #e8f0f7; }
+.sidebar .brand-mark { background: #dce9b2; color: #2e4629; box-shadow: none; }
+.sidebar .menu a.active { background: #334d6b; color: #fff; }
+.main .topbar { background: #fff; box-shadow: none; border-bottom: 1px solid #d5e0e9; }
+.main .card { border-radius: 7px; box-shadow: none; }
+.main .table th { background: #edf3f7; color: #455b6d; }
+.main .btn.btn-primary { color: #fff; background: #245780; box-shadow: none; }
+.catalog-head { padding: 24px clamp(18px,3vw,38px); color: #edf4fb; background: #1e3857; border-radius: 8px; }
+.catalog-head .page-title { color: #fff; font: 800 clamp(25px,3vw,38px)/1.2 "Microsoft YaHei",sans-serif; letter-spacing: -.035em; }
+.catalog-head .page-sub { color: #e0e9f3; margin-top: 7px; }
+.catalog-head-side { display: grid; justify-items: end; gap: 6px; flex: none; }
+.catalog-head-side p { margin: 0; font-size: 12px; }
+.catalog-head-side .btn { background: #e5edc1; color: #39462e; border: 0; }
+.reader-catalog .catalog-search { background: #fff; border-bottom: 1px solid #dfe8ed; }
+.reader-catalog .book-isbn { color: #445f74; font: 10px/1.5 ui-monospace, Consolas, monospace; margin-top: 2px; }
+.reader-catalog .cover-mini { background: #e0eaf3; color: #315474; border: 1px solid #c0d4e0; box-shadow: none; border-radius: 5px; }
+.reader-catalog .table tbody tr:nth-child(even) { background: #f8fbfd; }
+.reader-catalog .catalog-search :is(button,a,input,select):focus-visible { outline: 2px solid #24567f; outline-offset: 2px; }
+@media (max-width: 680px) {
+ .catalog-head { align-items: start; flex-direction: column; }
+ .catalog-head-side { justify-items: start; }
+ .reader-catalog .toolbar { flex-wrap: wrap; }
+ .reader-catalog .book-cell { min-width: 125px; }
+ .reader-catalog .table-wrap { overflow-x: auto; }
+}
+@media (max-width: 780px) {
+ .sidebar { position: static; width: 100%; padding: 10px 14px; }
+ .sidebar .brand { padding: 0 0 6px; }
+ .sidebar .menu { display: flex; gap: 5px; padding: 0; align-items: center; overflow-x: auto; white-space: nowrap; margin: 0; }
+ .sidebar .menu-title, .sidebar .sidebar-foot { display: none; }
+ .sidebar .menu a { flex: none; min-height: 35px; padding: 5px 8px; }
+ .main { margin: 0; min-width: 0; }
+ .main .topbar { padding: 0 13px; height: 45px; }
+ .main .page { padding: 13px; }
+ .main .card, .main .table-wrap { min-width: 0; }
+ .main .catalog-search .search { width: 100%; max-width: 100%; }
+ .main .table-wrap { overflow-x: auto; }
+ .login-card { max-width: min(380px, 100%); }
+}

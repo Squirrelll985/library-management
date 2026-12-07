@@ -4,17 +4,47 @@ Spring Boot、MyBatis 和 Thymeleaf 的 Java Web 课设样例。使用 JDK 17、
 
 ## 系统截图
 
-**账号登录**
+**馆藏检索与可借库存**
 
-![账号登录](docs/screenshots/library-login.jpg)
+读者同屏核对馆藏、ISBN、可借册数和借阅入口。
 
-**馆藏检索与零库存提示**
+![馆藏检索与可借库存](docs/screenshots/workspace-catalog.webp)
 
-![馆藏检索与零库存提示](docs/screenshots/library-books.jpg)
+**按图书关键词查询**
 
-**借阅记录与逾期罚款**
+通过关键词检索，查看筛选结果和库存。
 
-![借阅记录与逾期罚款](docs/screenshots/library-borrows.jpg)
+![按图书关键词查询](docs/screenshots/workspace-search.webp)
+
+**我的借阅**
+
+核对借阅记录、截至日期与归还入口。
+
+![我的借阅](docs/screenshots/workspace-loans.webp)
+
+**图书馆登录**
+
+读者和馆员从同一入口进入各自工作区。
+
+![图书馆登录](docs/screenshots/workspace-login.webp)
+
+**馆员工作台**
+
+查看馆藏与读者管理指标。
+
+![馆员工作台](docs/screenshots/workspace-admin.webp)
+
+**馆藏管理**
+
+馆员维护图书资料与库存。
+
+![馆藏管理](docs/screenshots/workspace-stock.webp)
+
+**手机端馆藏查询**
+
+手机可搜索、切换借阅记录并滚动查看表格。
+
+![手机端馆藏查询](docs/screenshots/workspace-mobile.webp)
 
 ## 运行
 

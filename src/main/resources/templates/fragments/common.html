@@ -12,12 +12,12 @@
     <div class="brand">
         <span class="brand-mark">书</span>
         <div class="brand-text">
-            <b>图书管理系统</b>
-            <small>Library System</small>
+            <b>校园图书馆</b>
+            <small>馆藏与借阅服务</small>
         </div>
     </div>
 
-    <nav class="menu" th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}">
+    <nav class="menu" aria-label="图书馆导航" th:if="${session.loginUser != null and session.loginUser.role == 'ADMIN'}">
         <span class="menu-title">管理后台</span>
         <a th:href="@{/admin/index}" th:classappend="${active == 'index'} ? 'active' : ''">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -59,7 +59,7 @@
         </a>
     </nav>
 
-    <nav class="menu" th:if="${session.loginUser != null and session.loginUser.role == 'READER'}">
+    <nav class="menu" aria-label="图书馆导航" th:if="${session.loginUser != null and session.loginUser.role == 'READER'}">
         <span class="menu-title">读者服务</span>
         <a th:href="@{/reader/books}" th:classappend="${active == 'book'} ? 'active' : ''">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -78,7 +78,6 @@
     </nav>
 
     <div class="sidebar-foot">
-        <div>版本 v1.0</div>
         <div>信息工程学院</div>
     </div>
 </aside>
